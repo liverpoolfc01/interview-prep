@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🍬 软件测试面试宝典</title>
+  <style>
+    :root {
+      --bg: #0b0b1a;
+      --surface: #13132b;
+      --card: #1a1a3e;
+      --card-hover: #222255;
+      --accent: #00d4ff;
+      --accent2: #7c3aed;
+      --accent3: #06d6a0;
+      --accent4: #f472b6;
+      --text: #e2e8f0;
+      --text-dim: #94a3b8;
+      --border: #2a2a4a;
+      --success: #06d6a0;
+      --warning: #fbbf24;
+      --error: #f87171;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+
+    /* Nav */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 100;
+      background: rgba(11,11,26,0.92); backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .inner {
+      max-width: 1100px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 56px; padding: 0 1.5rem;
+    }
+    nav .logo {
+      font-weight: 700; font-size: 1.1rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent4));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    nav ul { display: flex; list-style: none; gap: 0; overflow-x: auto; }
+    nav ul li a {
+      text-decoration: none; color: var(--text-dim); font-size: 0.85rem;
+      padding: 0.5rem 0.75rem; white-space: nowrap;
+      transition: color 0.2s; border-radius: 8px;
+    }
+    nav ul li a:hover { color: var(--accent); background: rgba(0,212,255,0.06); }
+
+    /* Hero */
+    .hero {
+      min-height: 75vh; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; text-align: center;
+      padding: 2rem; padding-top: 80px;
+      background: linear-gradient(135deg, var(--bg), #0d0d20, #12081a);
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(0,212,255,0.05) 0%, transparent 70%);
+      top: -200px; right: -200px; animation: float 10s ease-in-out infinite;
+    }
+    .hero::after {
+      content: ''; position: absolute;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(244,114,182,0.04) 0%, transparent 70%);
+      bottom: -100px; left: -100px; animation: float 12s ease-in-out infinite reverse;
+    }
+    @keyframes float {
+      0%,100% { transform: translate(0,0); }
+      50% { transform: translate(30px,-20px); }
+    }
+    .hero h1 {
+      font-size: clamp(2rem,5vw,3.5rem); font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent4));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 1rem; position: relative; z-index: 1;
+    }
+    .hero .sub {
+      font-size: clamp(1rem,1.5vw,1.15rem); color: var(--text-dim);
+      max-width: 550px; margin-bottom: 2rem; position: relative; z-index: 1;
+    }
+    .hero .btns {
+      display: flex; gap: 0.8rem; flex-wrap: wrap; justify-content: center;
+      position: relative; z-index: 1;
+    }
+    .btn {
+      padding: 0.7rem 1.6rem; border-radius: 10px; font-size: 0.95rem;
+      font-weight: 600; text-decoration: none; transition: all 0.3s;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #0090ff); color: #000; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,212,255,0.25); }
+    .btn-pink { background: linear-gradient(135deg, var(--accent4), #db2777); color: #fff; }
+    .btn-pink:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(244,114,182,0.25); }
+    .btn-outline { border: 1px solid var(--border); color: var(--text); background: transparent; }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+    .btn-small { padding: 0.4rem 1rem; font-size: 0.8rem; }
+
+    /* Section */
+    .section { max-width: 1100px; margin: 0 auto; padding: 5rem 1.5rem; }
+    .section-alt { max-width: none; background: var(--surface); }
+    .section-alt > div { max-width: 1100px; margin: 0 auto; padding: 5rem 1.5rem; }
+
+    .sec-title {
+      font-size: 1.8rem; font-weight: 700; margin-bottom: 0.3rem;
+      display: flex; align-items: center; gap: 0.6rem;
+    }
+    .sec-sub { color: var(--text-dim); margin-bottom: 2.5rem; font-size: 1rem; }
+    .divider {
+      width: 50px; height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent4));
+      border-radius: 2px; margin-bottom: 1.5rem;
+    }
+
+    /* Cards */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.8rem;
+      transition: all 0.3s;
+    }
+    .card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 8px 30px rgba(0,212,255,0.06); }
+    .card .icon { font-size: 1.8rem; margin-bottom: 0.6rem; display: block; }
+    .card h3 { font-size: 1.1rem; margin-bottom: 0.4rem; }
+    .card p { color: var(--text-dim); font-size: 0.9rem; }
+
+    /* Intro card */
+    .intro-card {
+      background: linear-gradient(135deg, #1a1a3e, #1e1040);
+      border: 1px solid var(--border);
+      border-radius: 20px; padding: 2.5rem; margin-bottom: 2rem;
+      position: relative; overflow: hidden;
+    }
+    .intro-card::before {
+      content: ''; position: absolute;
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(244,114,182,0.06) 0%, transparent 70%);
+      top: -100px; right: -50px;
+    }
+    .intro-card h3 {
+      font-size: 1.4rem; margin-bottom: 1rem; position: relative; z-index: 1;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .intro-card p, .intro-card li {
+      font-size: 0.95rem; color: var(--text-dim); line-height: 1.8;
+      position: relative; z-index: 1;
+    }
+    .intro-card ul { padding-left: 1.2rem; margin: 0.5rem 0; }
+    .intro-card .highlight-text {
+      color: var(--accent); font-weight: 600;
+    }
+
+    /* Skill badges */
+    .skill-badge {
+      display: inline-block;
+      padding: 0.25rem 0.7rem; border-radius: 20px;
+      font-size: 0.78rem; font-weight: 600;
+      margin: 0.2rem 0.15rem;
+    }
+    .badge-blue { background: rgba(0,212,255,0.12); color: var(--accent); }
+    .badge-purple { background: rgba(124,58,237,0.12); color: #a78bfa; }
+    .badge-green { background: rgba(6,214,160,0.12); color: var(--accent3); }
+    .badge-pink { background: rgba(244,114,182,0.12); color: var(--accent4); }
+    .badge-orange { background: rgba(251,146,60,0.12); color: #fb923c; }
+
+    /* Flashcard */
+    .flashcard-wrap {
+      display: flex; flex-direction: column; align-items: center;
+      margin: 1rem 0;
+    }
+    .flashcard {
+      width: 100%; max-width: 700px; min-height: 220px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 2.5rem 2rem;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      text-align: center;
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      user-select: none;
+    }
+    .flashcard:hover {
+      border-color: var(--accent);
+      box-shadow: 0 8px 30px rgba(0,212,255,0.08);
+    }
+    .flashcard .question {
+      font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem;
+    }
+    .flashcard .answer {
+      font-size: 0.95rem; color: var(--text-dim);
+      display: none; max-width: 600px;
+    }
+    .flashcard .answer.show { display: block; }
+    .flashcard .flip-hint {
+      font-size: 0.75rem; color: var(--text-dim);
+      margin-top: 1rem; opacity: 0.5;
+    }
+    .flashcard .q-tag {
+      position: absolute; top: 0.8rem; left: 1rem;
+      font-size: 0.7rem; padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+    }
+    .flashcard-nav {
+      display: flex; gap: 1rem; margin-top: 1rem;
+      align-items: center;
+    }
+    .flashcard-nav .counter {
+      font-size: 0.85rem; color: var(--text-dim);
+    }
+
+    /* Progress dots */
+    .prog-dots {
+      display: flex; gap: 4px; flex-wrap: wrap;
+      justify-content: center; margin-bottom: 1.5rem;
+    }
+    .prog-dots .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--border); transition: all 0.3s;
+      cursor: pointer;
+    }
+    .prog-dots .dot.active { background: var(--accent); box-shadow: 0 0 8px rgba(0,212,255,0.3); }
+    .prog-dots .dot.seen { background: var(--accent3); }
+
+    /* Code style */
+    .code-box {
+      background: #050510; border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.2rem 1.5rem; margin: 0.8rem 0;
+      overflow-x: auto; position: relative;
+    }
+    .code-box pre {
+      font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.85rem; line-height: 1.7; color: #e2e8f0;
+    }
+    .comment { color: #6b7280; font-style: italic; }
+
+    /* Accordion */
+    .accordion-item {
+      border: 1px solid var(--border); border-radius: 12px;
+      margin-bottom: 0.7rem; overflow: hidden;
+    }
+    .accordion-hd {
+      padding: 0.9rem 1.2rem; background: var(--card);
+      cursor: pointer; font-weight: 600;
+      display: flex; justify-content: space-between; align-items: center;
+      user-select: none; transition: background 0.2s;
+    }
+    .accordion-hd:hover { background: var(--card-hover); }
+    .accordion-hd .arrow { transition: transform 0.3s; color: var(--text-dim); font-size: 0.8rem; }
+    .accordion-item.open .accordion-hd .arrow { transform: rotate(180deg); }
+    .accordion-body {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.4s ease, padding 0.3s ease;
+      padding: 0 1.2rem;
+    }
+    .accordion-item.open .accordion-body {
+      max-height: 3000px; padding: 0.8rem 1.2rem 1.2rem;
+    }
+
+    /* Study mode buttons */
+    .study-controls {
+      display: flex; gap: 0.5rem; flex-wrap: wrap;
+      margin-bottom: 1.5rem; justify-content: center;
+    }
+    .study-btn {
+      padding: 0.4rem 1rem; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--card);
+      color: var(--text); font-size: 0.8rem; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .study-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .study-btn.active { border-color: var(--accent); background: rgba(0,212,255,0.08); color: var(--accent); }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    footer {
+      text-align: center; padding: 2.5rem 1.5rem;
+      border-top: 1px solid var(--border); color: var(--text-dim); font-size: 0.85rem;
+    }
+    footer .sig {
+      background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent4));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+      .section, .section-alt > div { padding: 3rem 1rem; }
+      .intro-card { padding: 1.5rem; }
+    }
+
+    /* Random quiz button special */
+    .quiz-area {
+      text-align: center; padding: 1rem 0;
+    }
+    .quiz-btn {
+      padding: 0.8rem 2rem; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent2), var(--accent4));
+      border: none; color: #fff; font-size: 1rem; font-weight: 600;
+      cursor: pointer; transition: all 0.3s;
+    }
+    .quiz-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(124,58,237,0.3); }
+    .quiz-btn:active { transform: scale(0.97); }
+  </style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav>
+  <div class="inner">
+    <div class="logo">🍬 面试宝典</div>
+    <ul>
+      <li><a href="#intro">自我介绍</a></li>
+      <li><a href="#skills">技能</a></li>
+      <li><a href="#qa">面试问答</a></li>
+      <li><a href="#quiz">随机抽查</a></li>
+      <li><a href="#study">背题模式</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <h1>🍬 软件测试面试宝典</h1>
+  <p class="sub">把你的经验整理成面试官最想听的样子。<br>背下来、理解透、面试稳过。</p>
+  <div class="btns">
+    <a href="#intro" class="btn btn-primary">📋 看自我介绍</a>
+    <a href="#qa" class="btn btn-pink">🎯 刷面试题</a>
+    <a href="#study" class="btn btn-outline">🧠 背题模式</a>
+  </div>
+</section>
+
+<!-- ===== 自我介绍 ===== -->
+<section class="section" id="intro">
+  <div class="sec-title">📋 自我介绍</div>
+  <div class="divider"></div>
+  <p class="sec-sub">根据你的经验整理的面试自我介绍稿，分 <strong>1分钟版</strong> 和 <strong>3分钟版</strong>。</p>
+
+  <div class="study-controls">
+    <button class="study-btn active" onclick="switchIntro('short')">⏱ 1分钟版</button>
+    <button class="study-btn" onclick="switchIntro('long')">📖 3分钟版</button>
+    <button class="study-btn" onclick="switchIntro('skill')">🏷️ 技能清单版</button>
+  </div>
+
+  <!-- 1分钟 -->
+  <div class="intro-card" id="intro-short">
+    <h3>⏱ 1分钟自我介绍</h3>
+    <p>
+      面试官您好，我叫<span class="highlight-text">某某某</span>，今年<span class="highlight-text">25岁</span>，现居<span class="highlight-text">北京</span>。
+    </p>
+    <p style="margin-top: 0.8rem;">
+      我从事软件测试工作 <span class="highlight-text">3年</span>，主要集中在 <strong>功能测试、接口测试和性能测试</strong> 方向。
+      熟练掌握 <strong>JMeter</strong> 进行高并发性能压测，关注 <strong>TPS、QPS、响应时间、错误率</strong> 等核心指标。
+      也做过 <strong>APP 测试</strong>，覆盖 Android/iOS 平台，包括弱网测试、闪退排查、Monkey 稳定性测试等。
+    </p>
+    <p style="margin-top: 0.8rem;">
+      技术方面，熟悉 <strong>Linux</strong> 常用命令，能通过 <strong>MySQL</strong> 编写 SQL 进行数据验证，
+      使用 <strong>Fiddler/Charles</strong> 抓包分析，理解 <strong>HTTP 协议、Cookie、Session、Token、JSON</strong> 等前后端交互机制。
+    </p>
+    <p style="margin-top: 0.8rem;">
+      之前还带过 <span class="highlight-text">2名新人</span>，负责编写 <strong>测试计划、测试用例和测试报告</strong>。
+      平时会通过 <strong>博客和 B站</strong> 学习新技术，持续提升自己。
+      希望能加入贵公司，为产品质量保驾护航。谢谢！
+    </p>
+  </div>
+
+  <!-- 3分钟 -->
+  <div class="intro-card" id="intro-long" style="display: none;">
+    <h3>📖 3分钟自我介绍（逐段背诵版）</h3>
+    <p><strong>🎤 开场：</strong></p>
+    <p>面试官您好，很高兴有机会参加今天的面试。我叫某某某，今年25岁，来自北京。我在软件测试领域有3年的实战经验，今天想跟您详细介绍一下我的技术积累和工作成果。</p>
+
+    <p style="margin-top: 1rem;"><strong>🔧 技术栈：</strong></p>
+    <p>我的测试技能覆盖了从<strong>功能测试到性能测试、接口测试、安全测试</strong>的完整链路。<br>
+    在性能测试方面，我熟练使用 <strong>JMeter</strong> 设计压测场景、模拟高并发用户，产出吞吐量、响应时间、错误率等指标报告，并协助开发定位性能瓶颈。<br>
+    接口测试方面，我理解 RESTful 架构，熟悉 <strong>HTTP 协议状态码、请求/响应结构，以及 Cookie、Session、Token</strong> 的鉴权机制。<br>
+    对于 <strong>APP 测试</strong>，我同时覆盖 Android 和 iOS，包括功能验证、弱网环境模拟、启动崩溃和ANR问题分析，以及通过 <strong>Monkey 工具</strong> 进行随机稳定性测试。</p>
+
+    <p style="margin-top: 1rem;"><strong>🛠 工具链：</strong></p>
+    <p>日常工作中，我使用 <strong>Fiddler/Charles</strong> 进行抓包分析和 mock 数据，<br>
+    用 <strong>XShell / PuTTY</strong> 连接远程服务器查看日志，<br>
+    用 <strong>MySQL</strong> 写 SQL 查数据校验测试结果，<br>
+    用 <strong>Postman / Apifox</strong> 做接口调试，<br>
+    用 <strong>Jira / 禅道</strong> 管理 Bug 和任务。</p>
+
+    <p style="margin-top: 1rem;"><strong>👥 软技能：</strong></p>
+    <p>在工作协作方面，我曾负责带领 <strong>2名新入职同事</strong> 熟悉项目流程和测试方法，帮助他们快速上手。我还独立编写过 <strong>测试计划、测试用例和测试总结报告</strong>，并定期组织组内分享。</p>
+
+    <p style="margin-top: 1rem;"><strong>📚 持续学习：</strong></p>
+    <p>业余时间我习惯通过 <strong>技术博客和 B站视频</strong> 学习行业新趋势，关注自动化测试和性能优化方向。我相信持续学习是测试人员最重要的品质之一。</p>
+
+    <p style="margin-top: 1rem;"><strong>🎯 结尾：</strong></p>
+    <p>以上就是我的基本情况。我对贵公司的业务非常感兴趣，也相信我的经验能快速为团队带来价值。希望能有和您共事的机会，谢谢！</p>
+  </div>
+
+  <!-- 技能清单版 -->
+  <div class="intro-card" id="intro-skill" style="display: none;">
+    <h3>🏷️ 技能清单速览</h3>
+    <div style="margin-top: 1rem; position: relative; z-index: 1;">
+      <p><strong>📊 测试类型</strong></p>
+      <p style="margin-bottom: 0.8rem;">
+        <span class="skill-badge badge-blue">功能测试</span>
+        <span class="skill-badge badge-blue">接口测试</span>
+        <span class="skill-badge badge-blue">性能测试</span>
+        <span class="skill-badge badge-purple">压力测试</span>
+        <span class="skill-badge badge-purple">安全测试</span>
+        <span class="skill-badge badge-purple">APP测试</span>
+        <span class="skill-badge badge-green">稳定性测试</span>
+        <span class="skill-badge badge-green">弱网测试</span>
+      </p>
+
+      <p style="margin-top: 1rem;"><strong>🛠 工具</strong></p>
+      <p style="margin-bottom: 0.8rem;">
+        <span class="skill-badge badge-orange">JMeter</span>
+        <span class="skill-badge badge-orange">Fiddler</span>
+        <span class="skill-badge badge-orange">Charles</span>
+        <span class="skill-badge badge-orange">Postman</span>
+        <span class="skill-badge badge-pink">XShell/PuTTY</span>
+        <span class="skill-badge badge-pink">Jira/禅道</span>
+        <span class="skill-badge badge-pink">Apifox</span>
+        <span class="skill-badge badge-green">Monkey</span>
+      </p>
+
+      <p style="margin-top: 1rem;"><strong>💻 技术</strong></p>
+      <p style="margin-bottom: 0.8rem;">
+        <span class="skill-badge badge-blue">HTTP/HTTPS</span>
+        <span class="skill-badge badge-blue">Cookie/Session</span>
+        <span class="skill-badge badge-blue">Token/JWT</span>
+        <span class="skill-badge badge-purple">JSON/XML</span>
+        <span class="skill-badge badge-purple">Linux</span>
+        <span class="skill-badge badge-green">MySQL</span>
+        <span class="skill-badge badge-green">SQL</span>
+      </p>
+
+      <p style="margin-top: 1rem;"><strong>📐 文档</strong></p>
+      <p>
+        <span class="skill-badge badge-pink">测试计划</span>
+        <span class="skill-badge badge-pink">测试用例</span>
+        <span class="skill-badge badge-pink">测试报告</span>
+        <span class="skill-badge badge-orange">Bug报告</span>
+        <span class="skill-badge badge-green">带新人</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 技能详解 ===== -->
+<section class="section-alt" id="skills">
+<div>
+  <div class="sec-title">🔧 技能详解 &amp; 面试话术</div>
+  <div class="divider"></div>
+  <p class="sec-sub">每个技能点展开后都有"面试话术"——教你面试时怎么自然地说出来。</p>
+
+  <div class="grid-2">
+
+    <div class="card">
+      <span class="icon">⚡</span>
+      <h3>JMeter 性能测试</h3>
+      <p><strong>核心指标：</strong> TPS（每秒事务数）、QPS、响应时间（RT）、错误率、CPU/内存</p>
+      <p><strong>面试话术：</strong> "我用 JMeter 设计过最高 500 并发的压测场景，通过监听器采集 TPS 和响应时间，发现某个接口在 200 并发时响应时间从 200ms 暴涨到 2s，协助开发定位到数据库连接池配置过小的问题。"</p>
+      <span class="skill-badge badge-blue">核心</span>
+    </div>
+
+    <div class="card">
+      <span class="icon">📲</span>
+      <h3>APP 测试</h3>
+      <p><strong>Android + iOS：</strong> 功能验证、UI适配、弱网模拟、启动闪退、ANR、内存泄漏</p>
+      <p><strong>面试话术：</strong> "我负责过 Android 和 iOS 双端的 APP 测试，使用 Charles 模拟弱网环境（2G/3G/断网），验证超时和重试机制。还用 Monkey 工具做了 10 万次随机事件测试，提前发现了 3 个稳定性问题。"</p>
+      <span class="skill-badge badge-purple">重点</span>
+    </div>
+
+    <div class="card">
+      <span class="icon">🌐</span>
+      <h3>HTTP &amp; 抓包</h3>
+      <p><strong>协议：</strong> 请求方法（GET/POST/PUT/DELETE）、状态码（200/301/400/401/403/500）、Header、Body</p>
+      <p><strong>面试话术：</strong> "日常用 Fiddler 抓包分析前后端交互，查看请求参数和响应数据是否一致。比如有一次前端传的字段名和后端接口不匹配，通过抓包对比发现是前端 JSON 字段名写错了。"</p>
+      <span class="skill-badge badge-blue">基础</span>
+    </div>
+
+    <div class="card">
+      <span class="icon">🔐</span>
+      <h3>Cookie / Session / Token</h3>
+      <p><strong>区别：</strong> Cookie 存在客户端、Session 存在服务端、Token 是无状态令牌</p>
+      <p><strong>面试话术：</strong> "我理解 Cookie 和 Session 是传统的状态管理方式，Session 依赖服务端存储。而 JWT Token 是无状态的，客户端持有 token 即可完成鉴权，更适用于分布式和前后端分离架构。"</p>
+      <span class="skill-badge badge-purple">面试常问</span>
+    </div>
+
+    <div class="card">
+      <span class="icon">🐧</span>
+      <h3>Linux 操作</h3>
+      <p><strong>常用：</strong> cd / ls / grep / tail -f / ps / top / netstat / chmod / vim</p>
+      <p><strong>面试话术：</strong> "工作中经常需要上服务器查日志。最常用的是 <code>tail -f log.log | grep ERROR</code> 实时跟踪错误日志，<code>top</code> 和 <code>free -m</code> 看系统资源情况，<code>netstat -tlnp</code> 查看端口占用。"</p>
+      <span class="skill-badge badge-green">基础</span>
+    </div>
+
+    <div class="card">
+      <span class="icon">🗄️</span>
+      <h3>MySQL / SQL</h3>
+      <p><strong>常用：</strong> SELECT/JOIN/WHERE/GROUP BY/ORDER BY 写数据验证 SQL</p>
+      <p><strong>面试话术：</strong> "测试过程中经常需要验证数据是否正确。比如测试订单功能时，我会写 SQL 查订单表和支付表的数据是否一致；测试报表功能时，会聚合统计数据跟 UI 展示做对比校验。"</p>
+      <span class="skill-badge badge-green">基础</span>
+    </div>
+
+    <div class="card">
+      <span class="icon">📝</span>
+      <h3>带新人 &amp; 文档</h3>
+      <p><strong>带人经验：</strong> 入职引导、业务讲解、用例评审、code review</p>
+      <p><strong>面试话术：</strong> "我带过 2 名新同事，制定了 2 周的 onboarding 计划。从了解业务逻辑、写第一条用例，到独立跟开发沟通，最后能独立负责一个模块。这个过程也锻炼了我自己总结和表达的能力。"</p>
+      <span class="skill-badge badge-orange">加分项</span>
+    </div>
+
+    <div class="card">
+      <span class="icon">📚</span>
+      <h3>持续学习</h3>
+      <p><strong>资源：</strong> 博客文章、B站技术视频、官方文档、开源项目</p>
+      <p><strong>面试话术：</strong> "我习惯每周至少看 2-3 篇技术博客，关注自动化测试和性能优化方向。最近在学 Python + Selenium 做 UI 自动化，希望后面能推动团队往自动化方向走。"</p>
+      <span class="skill-badge badge-pink">加分项</span>
+    </div>
+
+  </div>
+</div>
+</section>
+
+<!-- ===== 面试问答 ===== -->
+<section class="section" id="qa">
+  <div class="sec-title">🎯 面试问答</div>
+  <div class="divider"></div>
+  <p class="sec-sub">常见面试题 + 参考答案。点击问题展开，先想再看答案。</p>
+
+  <div class="accordion">
+
+    <div class="accordion-item open">
+      <div class="accordion-hd" onclick="toggleAcc(this)">
+        <span>Q1: 对一个登录页面，你会怎么设计测试用例？</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="accordion-body">
+        <p><strong>考察点：</strong> 测试设计的全面性思维</p>
+        <p style="margin-top: 0.5rem;"><strong>回答思路：</strong></p>
+        <ul style="padding-left: 1.2rem; color: var(--text-dim);">
+          <li><strong>功能测试：</strong> 正确账号密码能登录、错误密码提示、空输入提示、密码显示/隐藏</li>
+          <li><strong>边界测试：</strong> 账号/密码最大长度、特殊字符、SQL 注入尝试</li>
+          <li><strong>UI 测试：</strong> 不同分辨率适配、按钮样式、错误提示文案</li>
+          <li><strong>安全测试：</strong> 密码是否明文传输、Token 是否过期、登录态是否加密</li>
+          <li><strong>兼容性：</strong> 不同浏览器、不同设备</li>
+          <li><strong>性能：</strong> 多人同时登录、登录响应时间</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <div class="accordion-hd" onclick="toggleAcc(this)">
+        <span>Q2: 什么是 Cookie 和 Session？有什么区别？</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="accordion-body">
+        <p><strong>概念：</strong></p>
+        <ul style="padding-left: 1.2rem; color: var(--text-dim);">
+          <li><strong>Cookie：</strong> 存储在客户端浏览器的小文本，每次请求自动带上</li>
+          <li><strong>Session：</strong> 存储在服务端，通过 SessionID（存于 Cookie）关联</li>
+        </ul>
+        <p style="margin-top: 0.5rem;"><strong>区别：</strong></p>
+        <ul style="padding-left: 1.2rem; color: var(--text-dim);">
+          <li>存储位置不同：Cookie 在客户端，Session 在服务端</li>
+          <li>安全：Cookie 可能被篡改，Session 相对安全</li>
+          <li>容量：Cookie ≤ 4KB，Session 无硬性限制</li>
+          <li>扩展：分布式架构下 Session 需要共享存储（Redis），Cookie + Token 更易扩展</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <div class="accordion-hd" onclick="toggleAcc(this)">
+        <span>Q3: 发现一个 Bug，你会怎么提交？描述一下 Bug 报告的要素。</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="accordion-body">
+        <p><strong>Bug 报告模板：</strong></p>
+        <ul style="padding-left: 1.2rem; color: var(--text-dim);">
+          <li><strong>标题：</strong> 简洁明了，如"登录页输入正确账号密码后点击登录无响应"</li>
+          <li><strong>环境：</strong> 浏览器/系统/App版本、网络环境</li>
+          <li><strong>前置条件：</strong> 需要什么前提</li>
+          <li><strong>复现步骤：</strong> 步骤清晰，按序号排列</li>
+          <li><strong>实际结果：</strong> Bug 的表现是什么</li>
+          <li><strong>预期结果：</strong> 正确的行为应该是什么</li>
+          <li><strong>附件：</strong> 截图/录屏/日志/抓包数据</li>
+          <li><strong>严重级别：</strong> P0~P4</li>
+        </ul>
+        <p style="margin-top: 0.5rem;"><strong>面试话术：</strong> "我提 Bug 遵循的准则是——能让开发<strong>只看 Bug 就能复现</strong>，不需要再追问我。步骤够细、附件够全、信息够清晰。"</p>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <div class="accordion-hd" onclick="toggleAcc(this)">
+        <span>Q4: 接口测试你是怎么做的？</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="accordion-body">
+        <p><strong>回答思路：</strong></p>
+        <ul style="padding-left: 1.2rem; color: var(--text-dim);">
+          <li><strong>工具：</strong> Postman / Apifox 手动调试，JMeter 做批量验证</li>
+          <li><strong>验证点：</strong>
+            <ul>
+              <li>状态码（200/404/500）</li>
+              <li>响应体结构与字段正确性</li>
+              <li>响应时间</li>
+              <li>鉴权机制（Token 过期、无权限访问）</li>
+              <li>参数边界和异常（传空值、超长值、特殊字符）</li>
+            </ul>
+          </li>
+          <li><strong>场景覆盖：</strong> 正常链路、异常链路、依赖接口 mock</li>
+        </ul>
+        <p style="margin-top: 0.5rem;"><strong>加分回答：</strong> "我还会关注接口的幂等性——同一个请求发送多次，结果应该一致。"</p>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <div class="accordion-hd" onclick="toggleAcc(this)">
+        <span>Q5: 如何测试一个购物车的"下单"功能？</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="accordion-body">
+        <p><strong>测试维度：</strong></p>
+        <ul style="padding-left: 1.2rem; color: var(--text-dim);">
+          <li><strong>正常流程：</strong> 选商品 → 加入购物车 → 修改数量 → 结算 → 支付成功</li>
+          <li><strong>异常流程：</strong> 库存不足、超时未支付、商品下架、优惠券过期</li>
+          <li><strong>数据验证：</strong> 下单后数据库库存是否正确扣减、订单金额是否正确</li>
+          <li><strong>并发：</strong> 多用户抢同一商品、同时下单</li>
+          <li><strong>幂等：</strong> 重复点击提交按钮是否产生重复订单</li>
+          <li><strong>跨端：</strong> 手机端加购物车 → PC端能看到</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <div class="accordion-hd" onclick="toggleAcc(this)">
+        <span>Q6: JMeter 性能测试关注哪些指标？</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="accordion-body">
+        <p><strong>核心指标：</strong></p>
+        <ul style="padding-left: 1.2rem; color: var(--text-dim);">
+          <li><strong>TPS</strong>（每秒事务数）— 系统处理能力</li>
+          <li><strong>QPS</strong>（每秒查询数）— 查询类接口专用</li>
+          <li><strong>响应时间</strong>（RT: 平均/中位数/99分位）— 用户体验</li>
+          <li><strong>错误率</strong> — 一般要求 &lt; 1%</li>
+          <li><strong>吞吐量</strong> — 网络/带宽消耗</li>
+          <li><strong>服务器资源</strong> — CPU、内存、磁盘IO</li>
+        </ul>
+        <p style="margin-top: 0.5rem;"><strong>面试话术：</strong> "我会先做单接口基准测试，再看混合场景。用阶梯加压找到拐点——即性能下降的那个并发数，那就是系统的瓶颈点。"</p>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <div class="accordion-hd" onclick="toggleAcc(this)">
+        <span>Q7: 你觉得测试人员最重要的能力是什么？</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="accordion-body">
+        <p><strong>推荐回答（分点）：</strong></p>
+        <ul style="padding-left: 1.2rem; color: var(--text-dim);">
+          <li><strong>1. 用户思维：</strong> 站在用户角度使用产品，发现真正影响体验的问题</li>
+          <li><strong>2. 严谨的逻辑：</strong> 考虑各种边界和异常情况，不留死角</li>
+          <li><strong>3. 沟通能力：</strong> 跟开发和产品高效沟通，推动问题解决</li>
+          <li><strong>4. 持续学习：</strong> 技术迭代快，需要不断学习新工具和新方法</li>
+          <li><strong>5. 质量意识：</strong> 不是"找 Bug"而是"保障质量"，从流程上预防问题</li>
+        </ul>
+        <p style="margin-top: 0.5rem;">💡 面试官问这个问题，不是要标准答案，而是想看你<strong>对自己岗位的理解深度</strong>。</p>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <div class="accordion-hd" onclick="toggleAcc(this)">
+        <span>Q8: 说说你对 HTTP 状态码的了解</span>
+        <span class="arrow">▼</span>
+      </div>
+      <div class="accordion-body">
+        <p><strong>按分类：</strong></p>
+        <ul style="padding-left: 1.2rem; color: var(--text-dim);">
+          <li><strong>1xx：</strong> 信息性 — 100 Continue</li>
+          <li><strong>2xx：</strong> 成功 — 200 OK、201 Created、204 No Content</li>
+          <li><strong>3xx：</strong> 重定向 — 301 永久移动、302 临时、304 未修改（缓存）</li>
+          <li><strong>4xx：</strong> 客户端错误 — 400 参数错误、401 未认证、403 无权限、404 找不到、429 请求过快</li>
+          <li><strong>5xx：</strong> 服务端错误 — 500 内部错误、502 Bad Gateway、503 服务不可用、504 超时</li>
+        </ul>
+        <p style="margin-top: 0.5rem;"><strong>测试相关：</strong> "测试接口时我会特别关注 401/403（鉴权是否正常）、429（限流是否有效）、500（异常处理是否友好）。"</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===== 随机抽查 ===== -->
+<section class="section-alt" id="quiz">
+<div>
+  <div class="sec-title">🎲 随机抽查</div>
+  <div class="divider"></div>
+  <p class="sec-sub">点一下"抽一题"，模拟面试官忽然发问。对自己诚实——先想再看答案。</p>
+
+  <div class="quiz-area">
+    <button class="quiz-btn" onclick="randomQuiz()">🎲 抽一题！</button>
+
+    <div class="flashcard-wrap" id="quiz-card" style="display: none; margin-top: 1.5rem;">
+      <div class="flashcard" onclick="flipCard(this)">
+        <div class="q-tag skill-badge badge-blue" id="quiz-tag">面试题</div>
+        <div class="question" id="quiz-q"></div>
+        <div class="answer" id="quiz-a"></div>
+        <div class="flip-hint">👆 点击翻转看答案</div>
+      </div>
+      <div class="flashcard-nav">
+        <button class="btn btn-outline btn-small" onclick="randomQuiz()">🎲 下一题</button>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ===== 背题模式 ===== -->
+<section class="section" id="study">
+  <div class="sec-title">🧠 背题模式</div>
+  <div class="divider"></div>
+  <p class="sec-sub">逐题翻阅，点击翻转看答案。适合通勤路上、睡觉前刷一遍。</p>
+
+  <div class="prog-dots" id="prog-dots"></div>
+
+  <div class="flashcard-wrap">
+    <div class="flashcard" onclick="flipCard(this)">
+      <div class="q-tag skill-badge badge-blue" id="study-tag"></div>
+      <div class="question" id="study-q"></div>
+      <div class="answer" id="study-a"></div>
+      <div class="flip-hint">👆 点击翻转看答案</div>
+    </div>
+    <div class="flashcard-nav">
+      <button class="btn btn-outline btn-small" onclick="prevCard()">◀ 上一题</button>
+      <span class="counter" id="study-counter">1 / 10</span>
+      <button class="btn btn-outline btn-small" onclick="nextCard()">下一题 ▶</button>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <p>Made with 🍬 by <span class="sig">小甜甜</span> | 面试准备利器</p>
+  <p style="margin-top: 0.3rem; font-size: 0.8rem;">敲代码的手不会抖，准备充分的心不会慌 💪</p>
+</footer>
+
+<script>
+// ===== Data =====
+const quizData = [
+  {
+    tag: '测试设计',
+    q: '对一个登录页面，你会怎么设计测试用例？',
+    a: '功能：正确/错误密码、空输入、边界（最大长度、特殊字符）；安全：SQL注入、Token过期；UI：不同分辨率、错误提示；兼容：不同浏览器；性能：多人同时登录。'
+  },
+  {
+    tag: '计算机网络',
+    q: 'Cookie 和 Session 有什么区别？',
+    a: 'Cookie 存在客户端浏览器，Session 存在服务端。Cookie 每次请求自动带上（≤4KB），SessionID 存 Cookie 里关联。Cookie 可被篡改，Session 更安全。分布式架构下 Session 需要共享存储（Redis）。'
+  },
+  {
+    tag: 'HTTP',
+    q: 'HTTP 状态码 401、403、404、500 分别代表什么？',
+    a: '401 未认证（没登录）、403 无权限（登录了但没权限）、404 资源不存在、500 服务器内部错误。'
+  },
+  {
+    tag: 'Bug管理',
+    q: '一个合格的 Bug 报告包含哪些要素？',
+    a: '标题、环境、前置条件、复现步骤（按序号）、实际结果、预期结果、附件（截图/日志）、严重级别（P0~P4）。核心准则：开发只看 Bug 就能复现。'
+  },
+  {
+    tag: '接口测试',
+    q: '接口测试你主要测什么？',
+    a: '状态码、响应体结构、字段值正确性、响应时间、鉴权（Token过期/非法）、参数边界（空/超长/特殊字符）、幂等性、场景覆盖（正常+异常链路）。'
+  },
+  {
+    tag: '性能测试',
+    q: 'JMeter 性能测试关注哪些指标？',
+    a: 'TPS（每秒事务数）、QPS（每秒查询数）、响应时间（平均/中位数/99分位）、错误率（<1%）、吞吐量、CPU/内存等服务器资源。'
+  },
+  {
+    tag: '测试设计',
+    q: '如何测试购物车的"下单"功能？',
+    a: '正常：加入→结算→支付。异常：库存不足、超时、商品下架、优惠券过期。数据：库存扣减、金额计算。并发：多人抢购。幂等：防重复下单。跨端：手机和PC同步。'
+  },
+  {
+    tag: 'APP测试',
+    q: 'APP 测试跟 Web 测试有什么区别？',
+    a: 'Android/iOS双端覆盖；弱网/断网/网络切换测试；启动闪退/ANR分析；电量/内存/流量消耗；系统中断（电话/短信/通知）；分辨率/屏幕适配；Monkey稳定性测试。'
+  },
+  {
+    tag: '计算机网络',
+    q: 'GET 和 POST 有什么区别？',
+    a: 'GET 参数在URL中（有长度限制），用于获取数据，可缓存。POST 参数在请求体中（无长度限制），用于提交数据，不会缓存。GET 不安全（URL明文），POST 相对安全。'
+  },
+  {
+    tag: '测试思维',
+    q: '测试人员最重要的能力是什么？',
+    a: '1️⃣ 用户思维——站在用户角度 2️⃣ 严谨逻辑——不遗漏异常 3️⃣ 沟通能力——高效推动问题解决 4️⃣ 持续学习——技术迭代快 5️⃣ 质量意识——从流程上预防问题'
+  },
+  {
+    tag: '计算机网络',
+    q: '什么是 Token？跟 Session 比有什么优势？',
+    a: 'Token 是无状态的令牌（如 JWT），客户端持有即可完成鉴权。优势：不需要服务端存储会话，天然支持分布式和前后端分离架构。劣势：Token 泄露后无法撤销（除非加黑名单）。'
+  },
+  {
+    tag: '工具',
+    q: 'Fiddler/Charles 抓包能做什么？',
+    a: '查看HTTP/HTTPS请求和响应的详细信息，包括Header、Body、Cookie。可以打断点修改请求再发送（mock）。可以设置断点延迟模拟弱网。还可以替换远程资源到本地文件做调试。'
+  }
+];
+
+// ===== State =====
+let studyIdx = 0;
+
+// ===== Intro Tabs =====
+function switchIntro(mode) {
+  document.querySelectorAll('[id^="intro-"]').forEach(el => el.style.display = 'none');
+  document.getElementById('intro-' + mode).style.display = 'block';
+  document.querySelectorAll('#intro + div .study-btn, .study-controls .study-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// ===== Accordion =====
+function toggleAcc(header) {
+  header.parentElement.classList.toggle('open');
+}
+
+// ===== Flip Card =====
+function flipCard(card) {
+  const answer = card.querySelector('.answer');
+  answer.classList.toggle('show');
+}
+
+// ===== Random Quiz =====
+function randomQuiz() {
+  const idx = Math.floor(Math.random() * quizData.length);
+  const item = quizData[idx];
+  document.getElementById('quiz-tag').textContent = item.tag;
+  document.getElementById('quiz-q').textContent = item.q;
+  document.getElementById('quiz-a').textContent = item.a;
+  const wrap = document.getElementById('quiz-card');
+  wrap.style.display = 'block';
+  const card = wrap.querySelector('.flashcard');
+  card.querySelector('.answer').classList.remove('show');
+}
+
+// ===== Study Mode =====
+function renderCard(i) {
+  const item = quizData[i];
+  document.getElementById('study-tag').textContent = item.tag;
+  document.getElementById('study-q').textContent = item.q;
+  document.getElementById('study-a').textContent = item.a;
+  document.getElementById('study-counter').textContent = (i+1) + ' / ' + quizData.length;
+
+  // Reset flip
+  const card = document.querySelector('#study .flashcard');
+  card.querySelector('.answer').classList.remove('show');
+
+  // Progress dots
+  const dots = document.getElementById('prog-dots');
+  dots.innerHTML = '';
+  quizData.forEach((_, idx) => {
+    const dot = document.createElement('span');
+    dot.className = 'dot' + (idx === i ? ' active' : '') + (idx < i ? ' seen' : '');
+    dot.onclick = () => { studyIdx = idx; renderCard(studyIdx); };
+    dots.appendChild(dot);
+  });
+}
+
+function nextCard() {
+  studyIdx = (studyIdx + 1) % quizData.length;
+  renderCard(studyIdx);
+}
+
+function prevCard() {
+  studyIdx = (studyIdx - 1 + quizData.length) % quizData.length;
+  renderCard(studyIdx);
+}
+
+// ===== Init =====
+renderCard(0);
+
+// ===== Nav highlight =====
+const sections = document.querySelectorAll('.hero, .section, .section-alt');
+const navLinks = document.querySelectorAll('nav ul li a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    const top = s.offsetTop - 120;
+    if (window.scrollY >= top) current = s.getAttribute('id') || 'top';
+  });
+  navLinks.forEach(link => {
+    link.style.color = link.getAttribute('href') === '#' + current ? 'var(--accent)' : '';
+  });
+});
+</script>
+
+</body>
+</html>
